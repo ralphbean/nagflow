@@ -41,6 +41,9 @@ func init() {
 	// Define flags
 	rootCmd.PersistentFlags().StringVar(&configFile, "config", "", "config file path (default: ~/.config/nagflow/config.yml)")
 	rootCmd.PersistentFlags().StringVar(&outputFormat, "output", "text", "output format (text|json)")
+
+	// Add subcommands
+	rootCmd.AddCommand(NewRespondCmd())
 }
 
 func run(cmd *cobra.Command, args []string) error {
