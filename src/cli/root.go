@@ -47,6 +47,7 @@ func init() {
 	rootCmd.AddCommand(NewNudgeReviewersCmd())
 	rootCmd.AddCommand(NewNudgeAuthorsCmd())
 	rootCmd.AddCommand(NewBatchReviewCmd())
+	rootCmd.AddCommand(NewAIReviewCmd())
 }
 
 func run(cmd *cobra.Command, args []string) error {
