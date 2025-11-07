@@ -44,6 +44,7 @@ func init() {
 
 	// Add subcommands
 	rootCmd.AddCommand(NewRespondCmd())
+	rootCmd.AddCommand(NewNudgeReviewersCmd())
 }
 
 func run(cmd *cobra.Command, args []string) error {
