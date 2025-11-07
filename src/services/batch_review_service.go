@@ -34,15 +34,15 @@ type ChorePR struct {
 
 // GetChorePRsAsReviewer retrieves chore PRs where user is requested reviewer
 func (brs *BatchReviewService) GetChorePRsAsReviewer() ([]ChorePR, error) {
-	// Get PRs where user is requested as reviewer
+	// Step 1: Get basic PR list (gh search prs doesn't support all fields)
 	args := []string{
 		"search", "prs",
-		"--review-requested", "@me",
 		"--state", "open",
-		"--json", "number,repository,title,author,files,url",
+		"--json", "number,repository,title,author,url",
+		"--limit", "100",
 	}
 
-	result := lib.RunCommand("gh", args, 30*time.Second)
+	result := lib.RunCommand("gh", args, 60*time.Second)
 	if result.ExitCode != 0 {
 		return nil, fmt.Errorf("gh command failed: %s", result.Stderr)
 	}
@@ -56,9 +56,6 @@ func (brs *BatchReviewService) GetChorePRsAsReviewer() ([]ChorePR, error) {
 		Author struct {
 			Login string `json:"login"`
 		} `json:"author"`
-		Files []struct {
-			Path string `json:"path"`
-		} `json:"files"`
 		URL string `json:"url"`
 	}
 
@@ -66,12 +63,59 @@ func (brs *BatchReviewService) GetChorePRsAsReviewer() ([]ChorePR, error) {
 		return nil, fmt.Errorf("failed to parse PR list: %w", err)
 	}
 
+	// Get current user to filter
+	currentUserArgs := []string{"api", "user", "--jq", ".login"}
+	currentUserResult := lib.RunCommand("gh", currentUserArgs, 10*time.Second)
+	if currentUserResult.ExitCode != 0 {
+		return nil, fmt.Errorf("failed to get current user: %s", currentUserResult.Stderr)
+	}
+	currentUser := string(currentUserResult.Stdout[:len(currentUserResult.Stdout)-1])
+
 	var chorePRs []ChorePR
 
 	for _, pr := range prs {
+		// Step 2: Get detailed info including files and review requests
+		detailArgs := []string{
+			"pr", "view",
+			fmt.Sprintf("%d", pr.Number),
+			"--repo", pr.Repository.NameWithOwner,
+			"--json", "files,reviewRequests",
+		}
+
+		detailResult := lib.RunCommand("gh", detailArgs, 10*time.Second)
+		if detailResult.ExitCode != 0 {
+			continue // Skip if can't get details
+		}
+
+		var prDetails struct {
+			Files []struct {
+				Path string `json:"path"`
+			} `json:"files"`
+			ReviewRequests []struct {
+				Login string `json:"login"`
+			} `json:"reviewRequests"`
+		}
+
+		if err := json.Unmarshal([]byte(detailResult.Stdout), &prDetails); err != nil {
+			continue // Skip if can't parse
+		}
+
+		// Check if current user is requested reviewer
+		isRequestedReviewer := false
+		for _, rr := range prDetails.ReviewRequests {
+			if rr.Login == currentUser {
+				isRequestedReviewer = true
+				break
+			}
+		}
+
+		if !isRequestedReviewer {
+			continue // Skip if not requested reviewer
+		}
+
 		// Extract file paths
-		filePaths := make([]string, len(pr.Files))
-		for i, f := range pr.Files {
+		filePaths := make([]string, len(prDetails.Files))
+		for i, f := range prDetails.Files {
 			filePaths[i] = f.Path
 		}
 

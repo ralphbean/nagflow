@@ -58,12 +58,12 @@ type PRWithReviewers struct {
 
 // GetStalePRsWithReviewers retrieves user's PRs that need reviewer nudging
 func (ns *NudgeService) GetStalePRsWithReviewers() ([]PRWithReviewers, error) {
-	// Get user's open PRs with review request info
+	// Step 1: Get user's open PRs (basic info only - gh search prs has limited fields)
 	args := []string{
 		"search", "prs",
 		"--author", "@me",
 		"--state", "open",
-		"--json", "number,repository,title,updatedAt,reviewRequests",
+		"--json", "number,repository,title,updatedAt",
 	}
 
 	result := lib.RunCommand("gh", args, 30*time.Second)
@@ -72,15 +72,12 @@ func (ns *NudgeService) GetStalePRsWithReviewers() ([]PRWithReviewers, error) {
 	}
 
 	var prs []struct {
-		Number         int    `json:"number"`
-		Repository     struct {
+		Number     int    `json:"number"`
+		Repository struct {
 			NameWithOwner string `json:"nameWithOwner"`
 		} `json:"repository"`
-		Title          string    `json:"title"`
-		UpdatedAt      time.Time `json:"updatedAt"`
-		ReviewRequests []struct {
-			Login string `json:"login"`
-		} `json:"reviewRequests"`
+		Title     string    `json:"title"`
+		UpdatedAt time.Time `json:"updatedAt"`
 	}
 
 	if err := json.Unmarshal([]byte(result.Stdout), &prs); err != nil {
@@ -97,6 +94,32 @@ func (ns *NudgeService) GetStalePRsWithReviewers() ([]PRWithReviewers, error) {
 			continue // Not stale yet
 		}
 
+		// Step 2: Get detailed PR info including review requests
+		// Use gh pr view since gh search prs doesn't support reviewRequests field
+		detailArgs := []string{
+			"pr", "view",
+			fmt.Sprintf("%d", pr.Number),
+			"--repo", pr.Repository.NameWithOwner,
+			"--json", "reviewRequests",
+		}
+
+		detailResult := lib.RunCommand("gh", detailArgs, 10*time.Second)
+		if detailResult.ExitCode != 0 {
+			// Skip this PR if we can't get details
+			continue
+		}
+
+		var prDetails struct {
+			ReviewRequests []struct {
+				Login string `json:"login"`
+			} `json:"reviewRequests"`
+		}
+
+		if err := json.Unmarshal([]byte(detailResult.Stdout), &prDetails); err != nil {
+			// Skip this PR if we can't parse details
+			continue
+		}
+
 		prData := PRWithReviewers{
 			Number:            pr.Number,
 			Repository:        pr.Repository.NameWithOwner,
@@ -108,7 +131,7 @@ func (ns *NudgeService) GetStalePRsWithReviewers() ([]PRWithReviewers, error) {
 		}
 
 		// Convert review requests
-		for _, rr := range pr.ReviewRequests {
+		for _, rr := range prDetails.ReviewRequests {
 			prData.ReviewRequests = append(prData.ReviewRequests, ReviewRequest{
 				Login:      rr.Login,
 				RequestedAt: pr.UpdatedAt, // Approximation

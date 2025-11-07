@@ -38,15 +38,15 @@ type PRWithAuthor struct {
 
 // GetStalePRsAsReviewer retrieves PRs where user is reviewer and should nudge author
 func (ans *AuthorNudgeService) GetStalePRsAsReviewer() ([]PRWithAuthor, error) {
-	// Get PRs where user is requested as reviewer
+	// Step 1: Get basic PR list (gh search prs doesn't support --review-requested flag)
 	args := []string{
 		"search", "prs",
-		"--review-requested", "@me",
 		"--state", "open",
 		"--json", "number,repository,title,updatedAt,author",
+		"--limit", "100",
 	}
 
-	result := lib.RunCommand("gh", args, 30*time.Second)
+	result := lib.RunCommand("gh", args, 60*time.Second)
 	if result.ExitCode != 0 {
 		return nil, fmt.Errorf("gh command failed: %s", result.Stderr)
 	}
@@ -67,6 +67,14 @@ func (ans *AuthorNudgeService) GetStalePRsAsReviewer() ([]PRWithAuthor, error) {
 		return nil, fmt.Errorf("failed to parse PR list: %w", err)
 	}
 
+	// Get current user to filter
+	currentUserArgs := []string{"api", "user", "--jq", ".login"}
+	currentUserResult := lib.RunCommand("gh", currentUserArgs, 10*time.Second)
+	if currentUserResult.ExitCode != 0 {
+		return nil, fmt.Errorf("failed to get current user: %s", currentUserResult.Stderr)
+	}
+	currentUser := string(currentUserResult.Stdout[:len(currentUserResult.Stdout)-1])
+
 	var stalePRs []PRWithAuthor
 	now := time.Now()
 
@@ -75,6 +83,42 @@ func (ans *AuthorNudgeService) GetStalePRsAsReviewer() ([]PRWithAuthor, error) {
 		timeSinceUpdate := now.Sub(pr.UpdatedAt)
 		if timeSinceUpdate < ans.config.StaleDuration {
 			continue // Not stale yet
+		}
+
+		// Step 2: Get detailed info including review requests
+		detailArgs := []string{
+			"pr", "view",
+			fmt.Sprintf("%d", pr.Number),
+			"--repo", pr.Repository.NameWithOwner,
+			"--json", "reviewRequests",
+		}
+
+		detailResult := lib.RunCommand("gh", detailArgs, 10*time.Second)
+		if detailResult.ExitCode != 0 {
+			continue // Skip if can't get details
+		}
+
+		var prDetails struct {
+			ReviewRequests []struct {
+				Login string `json:"login"`
+			} `json:"reviewRequests"`
+		}
+
+		if err := json.Unmarshal([]byte(detailResult.Stdout), &prDetails); err != nil {
+			continue // Skip if can't parse
+		}
+
+		// Check if current user is requested reviewer
+		isRequestedReviewer := false
+		for _, rr := range prDetails.ReviewRequests {
+			if rr.Login == currentUser {
+				isRequestedReviewer = true
+				break
+			}
+		}
+
+		if !isRequestedReviewer {
+			continue // Skip if not requested reviewer
 		}
 
 		prData := PRWithAuthor{
