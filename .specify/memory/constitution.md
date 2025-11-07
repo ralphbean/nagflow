@@ -2,31 +2,37 @@
 ═══════════════════════════════════════════════════════════════════════════════
 SYNC IMPACT REPORT
 ═══════════════════════════════════════════════════════════════════════════════
-Version Change: [NEW] → 1.0.0
-Change Type: MAJOR (initial ratification)
+Version Change: 1.0.0 → 1.1.0
+Change Type: MINOR (new principle added)
 
 Modified Principles:
-- [NEW] I. Test-First Development (TDD)
-- [NEW] II. CLI-First Interface
-- [NEW] III. Simplicity & YAGNI
-- [NEW] IV. Text I/O Protocol
-- [NEW] V. Integration Testing
+- [NEW] VI. User Approval Required (NON-NEGOTIABLE)
 
-Added Sections:
-- Core Principles (5 principles)
-- Quality Standards
-- Development Workflow
-- Governance
+Rationale:
+User approval principle ensures all external communications (GitHub comments,
+reviews, nudges) are explicitly approved before sending. This prevents
+inappropriate automated messages and maintains user control over professional
+communication.
+
+Impact on Existing Features:
+- Feature 001 (PR Review Nagger): Already compliant (user approves messages)
+- Feature 003 (Respond to Comments): MUST add approval step before posting
+- Feature 004 (Reviewer Nudging): MUST add approval step before sending nudges
+- Feature 006 (AI-Assisted Review): MUST add approval step before posting reviews
+- Feature 007 (Author Nudging): MUST add approval step before sending nudges
 
 Templates Requiring Updates:
-✅ plan-template.md - Constitution Check section validated
-✅ spec-template.md - Requirements alignment validated
-✅ tasks-template.md - Task categorization validated
-✅ checklist-template.md - Quality gates validated
+✅ spec-template.md - Add user approval requirement to functional requirements
+✅ tasks-template.md - Add approval workflow tasks for communication features
+⚠️ Features 003-007 specs - Validate compliance with Principle VI
 
-Follow-up TODOs: None
+Follow-up TODOs:
+1. Review Features 003, 004, 006, 007 specs for user approval workflows
+2. Ensure all "MUST post" requirements include "after user approval"
+3. Add "preview/edit/approve" acceptance scenarios to communication features
 
-Generated: 2025-10-24
+Generated: 2025-11-07
+Previous: 2025-10-24 (initial ratification)
 ═══════════════════════════════════════════════════════════════════════════════
 -->
 
@@ -93,6 +99,18 @@ Features requiring cross-component interaction MUST have integration tests:
 - End-to-end workflow tests for critical paths
 
 **Rationale**: Unit tests alone cannot catch integration issues. Integration tests validate that components work together correctly and catch contract violations, ensuring system-level correctness.
+
+### VI. User Approval Required — NON-NEGOTIABLE
+
+All external communications MUST be explicitly approved by the user before sending:
+
+- No content sent to GitHub (comments, reviews, PR updates) without user approval
+- No nag/nudge messages sent without user preview and explicit confirmation
+- User MUST be able to review, edit, or cancel any outbound message
+- Draft messages presented for user modification before posting
+- Dry-run/preview mode available for all communication features
+
+**Rationale**: Automated communication tools risk sending inappropriate, incorrect, or poorly-timed messages that damage professional relationships. User approval ensures messages are contextually appropriate, maintain the user's voice, and respect timing considerations. This principle prioritizes user agency over automation convenience.
 
 ## Quality Standards
 
@@ -175,4 +193,4 @@ Features requiring cross-component interaction MUST have integration tests:
 - Breaking changes require communication to all contributors
 - Ratification and amendment dates maintained in metadata
 
-**Version**: 1.0.0 | **Ratified**: 2025-10-24 | **Last Amended**: 2025-10-24
+**Version**: 1.1.0 | **Ratified**: 2025-10-24 | **Last Amended**: 2025-11-07
