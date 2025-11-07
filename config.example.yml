@@ -1,0 +1,92 @@
+# NagFlow Configuration Example
+# Copy to ~/.config/nagflow/config.yml or ~/.nagflow/config.yml
+#
+# NOTE: ALL FIELDS ARE OPTIONAL!
+# NagFlow works out-of-the-box with no configuration file.
+# By default, it queries all your open PRs across all repositories.
+
+# GitHub Configuration (ALL OPTIONAL)
+github:
+  # NOTE: No repository field needed! The tool automatically queries
+  # all open PRs where you are the author across all repositories.
+
+  # PR query filters (all optional)
+  query:
+    # PR state: open|closed|merged|all (default: open)
+    state: open
+
+    # Filter by labels (optional)
+    # When specified, only PRs with these labels will be shown
+    labels: []
+    # Example: labels: ["needs-review", "bug"]
+
+    # Only show PRs older than N days (optional, default: 0)
+    # Useful for finding stale PRs that need attention
+    age_days: 0
+    # Example: age_days: 3
+
+    # Include draft PRs (optional, default: false)
+    # By default, draft PRs are excluded from the list
+    include_drafts: false
+
+# LLM Configuration (Optional)
+llm:
+  # LLM tool: "claude" or "gemini" (default: claude)
+  tool: claude
+
+  # Override default model (optional)
+  # Claude models:
+  #   - claude-sonnet-4-5@20250929 (default, most capable)
+  #   - claude-3-5-haiku@20241022 (faster, good for simple messages)
+  # Gemini models:
+  #   - gemini-2.0-flash-exp (fast)
+  # model: claude-sonnet-4-5@20250929
+
+  # Timeout in seconds (default: 30)
+  timeout: 30
+
+  # Enable/disable LLM features (default: true)
+  # Set to false to use template-based messages instead
+  enabled: true
+
+  # Custom prompt template path (optional)
+  # Use your own prompt template for message generation
+  # prompt_template: ~/.config/nagflow/prompt.txt
+
+# Output Configuration (Optional)
+output:
+  # Output format: "text" or "json" (default: text)
+  # - text: Human-readable, interactive workflow
+  # - json: Machine-readable, useful for piping to other tools
+  format: text
+
+# ==============================================================================
+# MINIMAL CONFIGURATION EXAMPLES
+# ==============================================================================
+
+# Example 1: No config file needed!
+# Just run: nagflow
+# This will query all your open PRs across all repos
+
+# Example 2: Filter to specific labels only
+# github:
+#   query:
+#     labels: ["needs-review"]
+
+# Example 3: Show only stale PRs (older than 7 days)
+# github:
+#   query:
+#     age_days: 7
+
+# Example 4: Include draft PRs
+# github:
+#   query:
+#     include_drafts: true
+
+# Example 5: Disable LLM, use templates only
+# llm:
+#   enabled: false
+
+# Example 6: JSON output for automation
+# output:
+#   format: json
