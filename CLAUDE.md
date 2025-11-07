@@ -7,6 +7,7 @@ Auto-generated from all feature plans. Last updated: 2025-10-24
 - Configuration files in YAML format (`~/.config/nagflow/config.yml`), no persistent database (001-pr-review-nagger)
 - Go 1.21+ (already in use: Go 1.24.9) (001-pr-review-nagger)
 - N/A (stateless, no persistence required) (001-pr-review-nagger)
+- YAML state files in `~/.config/nagflow/comment-state/` (one file per PR) (002-comment-tracking)
 
 - Go 1.21+ + GitHub CLI (`gh`), gopkg.in/yaml.v3 (YAML parser), github.com/spf13/cobra (CLI framework), github.com/manifoldco/promptui (interactive prompts) (001-pr-review-nagger)
 
@@ -26,10 +27,10 @@ tests/
 Go 1.21+: Follow standard conventions
 
 ## Recent Changes
+- 002-comment-tracking: Added Go 1.24.9 (already in use)
 - 001-pr-review-nagger: Added Go 1.21+ (already in use: Go 1.24.9)
 - 001-pr-review-nagger: Added Go 1.24.9 (already in use)
 
-- 001-pr-review-nagger: Added Go 1.21+ + GitHub CLI (`gh`), gopkg.in/yaml.v3 (YAML parser), github.com/spf13/cobra (CLI framework), github.com/manifoldco/promptui (interactive prompts)
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->
