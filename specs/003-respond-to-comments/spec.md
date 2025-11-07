@@ -39,9 +39,9 @@ As a PR author, I want to reply to reviewer comments directly through the workfl
 
 **Acceptance Scenarios**:
 
-1. **Given** an unprocessed comment asking a question, **When** I choose "respond with text" and type my answer, **Then** my response is posted to the comment thread on GitHub
-2. **Given** I respond to a comment, **When** the response is posted successfully, **Then** the comment is automatically marked as processed
-3. **Given** multiple comments on the same line, **When** I respond to one, **Then** I can optionally apply the same response to related comments
+1. **Given** an unprocessed comment asking a question, **When** I type my answer and approve it, **Then** my response is posted to the comment thread on GitHub
+2. **Given** I type a response, **When** reviewing the preview, **Then** I can edit, approve, or cancel before posting
+3. **Given** I approve a response, **When** the response is posted successfully, **Then** the comment is automatically marked as processed
 
 ---
 
@@ -92,15 +92,16 @@ As a PR author, I want to skip certain comments temporarily without marking them
 - **FR-001**: System MUST display all unprocessed comments from Feature 002's comment detection
 - **FR-002**: System MUST show comment context including: PR number, file path, line number, comment author, timestamp, and comment text
 - **FR-003**: System MUST provide interactive prompt for each comment with options: respond with text, update code, skip, mark processed
-- **FR-004**: System MUST allow user to type and submit text responses directly to comment threads
-- **FR-005**: System MUST post text responses to GitHub via authenticated API
-- **FR-006**: System MUST mark comments as "processed" after successful response posting
-- **FR-007**: System MUST support marking comments as "fix pending" for code updates
-- **FR-008**: System MUST maintain a list of "fix pending" comments for later review
-- **FR-009**: System MUST allow skipping comments without marking them as processed
-- **FR-010**: System MUST show statistics (total comments, responded, skipped, pending fixes)
-- **FR-011**: System MUST handle API failures gracefully and preserve user input for retry
-- **FR-012**: System MUST support navigating forward/backward through comment list
+- **FR-004**: System MUST allow user to type and edit text responses for comment threads
+- **FR-005**: System MUST display response preview and require explicit user approval before posting
+- **FR-006**: System MUST post approved text responses to GitHub via authenticated API
+- **FR-007**: System MUST mark comments as "processed" after successful response posting
+- **FR-008**: System MUST support marking comments as "fix pending" for code updates
+- **FR-009**: System MUST maintain a list of "fix pending" comments for later review
+- **FR-010**: System MUST allow skipping comments without marking them as processed
+- **FR-011**: System MUST show statistics (total comments, responded, skipped, pending fixes)
+- **FR-012**: System MUST handle API failures gracefully and preserve user input for retry
+- **FR-013**: System MUST support navigating forward/backward through comment list
 
 ### Key Entities
 
